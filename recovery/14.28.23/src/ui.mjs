@@ -1,3 +1,4 @@
+import {createKeychainWorkspace} from './keychains/workspace.mjs';
 import {createRollerWorkspace} from './roller-ui.mjs';
 (() => {
   var Sr = (n = "sk") => `${n}-${globalThis.crypto.randomUUID()}`, V0 = /* @__PURE__ */ new Set(["point", "line", "circle", "arc", "bezier"]), H0 = /* @__PURE__ */ new Set(["parallel", "perpendicular", "collinear"]), G0 = /* @__PURE__ */ new Set(["concentric"]), br = (n) => Number.isFinite(n) && Math.abs(n) <= 1e6, gn = (n) => {
@@ -17689,7 +17690,7 @@ rvZ=position.z; rvVertical=1.0-abs(normal.z);`), W.fragmentShader = `varying flo
   Zm();
   bd();
   Vg();
-  M("appVersion").textContent = Wd;
+  M("appVersion").textContent = "14.28.29";
   document.documentElement.dataset.rvAppearanceEngine = au;
   function ur(n) {
     let e = M("saveState");
@@ -17893,7 +17894,7 @@ rvZ=position.z; rvVertical=1.0-abs(normal.z);`), W.fragmentShader = `varying flo
   function Kg() {
     qr = jd(), ur("saved");
   }
-  window.RVDesktopFlush = async () => {try {await presetWriteQueue; return rollerWorkspace?.active ? await rollerWorkspace.save() : await mu();} catch(e) {console.error(e);return false;}};
+  window.RVDesktopFlush = async () => {try {await presetWriteQueue; if(keychainWorkspace?.active)return await keychainWorkspace.save(); return rollerWorkspace?.active ? await rollerWorkspace.save() : await mu();} catch(e) {console.error(e);return false;}};
   var l1;
   function gu() {
     return l1 ??= new Promise((n, e) => {
@@ -18149,11 +18150,12 @@ rvZ=position.z; rvVertical=1.0-abs(normal.z);`), W.fragmentShader = `varying flo
           let a = document.createElement("strong");
           a.textContent = i.name;
           let l = document.createElement("small");
-          l.textContent = `${i.projectType === "texture-roller" ? "Rolo de textura" : i.count + " Sketch(es)"} · ${new Date(i.updatedAt).toLocaleString("pt-BR")}`, s.append(o, a, l), s.onclick = async () => {
+          l.textContent = `${i.projectType === "keychain" ? "Chaveiro personalizado" : i.projectType === "texture-roller" ? "Rolo de textura" : i.count + " Sketch(es)"} · ${new Date(i.updatedAt).toLocaleString("pt-BR")}`, s.append(o, a, l), s.onclick = async () => {
             if (!(ti || hr)) {
               ti = true;
               try {
                 let u = await t0(i.id);
+                if (u?.projectType === "keychain") {await openKeychain(u);return;}
                 if (u?.projectType === "texture-roller") {await openRollerProject(u);return;}
                 pu(u), G.history = [], G.future = [], Ea(), Kg(), zt();
               } catch (u) {
@@ -19287,6 +19289,7 @@ rvZ=position.z; rvVertical=1.0-abs(normal.z);`), W.fragmentShader = `varying flo
       if (n.size > 80 * 1024 * 1024) throw Error("Projeto excede 80 MB.");
       let e = JSON.parse(await n.text());
       if (G.screen === "studio" && !await yu()) return;
+      if(e?.projectType === "keychain") {await openKeychain(e);return;}
       if(e?.projectType === "texture-roller") {await openRollerProject(e);return;}
       pu(e), G.history = [], G.future = [], Ea(), qr = null, ur("dirty"), zt();
     } catch (n) {
@@ -19578,6 +19581,18 @@ rvZ=position.z; rvVertical=1.0-abs(normal.z);`), W.fragmentShader = `varying flo
   async function D1() {
     t1(), _t(), await h1(), await yr();
   }
+  var keychainWorkspace = createKeychainWorkspace({
+    saveProject: p => window.desktop?.catalogSave ? window.desktop.catalogSave(JSON.stringify(p)) : Qg(p),
+    saveFile: Sa,
+    onExit: async () => {G.screen="home"; await yr();}
+  });
+  async function openKeychain(record) {
+    if(G.screen==="studio" && !await yu()) return;
+    c0(); G.screen="keychain"; M("home").hidden=true; M("studio").hidden=true;
+    try {keychainWorkspace.open(record);}
+    catch(e){G.screen="home"; M("home").hidden=false; throw e;}
+  }
+  M("newKeychainProject").onclick = () => openKeychain().catch(e=>He(e.message));
   var rollerWorkspace = createRollerWorkspace({
     saveProject: async p => window.desktop?.catalogSave ? window.desktop.catalogSave(JSON.stringify(p)) : Qg(p),
     saveFile: Sa,

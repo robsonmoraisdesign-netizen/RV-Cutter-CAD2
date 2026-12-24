@@ -1,3 +1,11 @@
+# RV Cutter CAD 14.28.29 — Chaveiros personalizados
+
+Na biblioteca, abra **Chaveiros personalizados**, escolha **Chamas retrô** ou **Placa oval** e digite o nome. A peça é recalculada em milímetros. O estilo Chamas retrô usa os contornos do modelo Samuel. Os demais nomes usam as letras disponíveis no modelo e contornos tipográficos complementares.
+
+Exporte o STL inteiro para imprimir o nome em relevo ou exporte a base e o encaixe para imprimir por cor. O STL do encaixe posiciona seus componentes na mesa em Z = 0. A folga lateral inicial é 0,20 mm. Projetos salvos em .rvcad preservam o texto, o estilo e as medidas.
+
+A partir desta pasta, use `npm run build` para o aplicativo e `npm run preview:keychains` para gerar uma edição HTML offline do editor de chaveiros. Execute `node qa-keychains.mjs` para verificar dimensões, sólidos, exportação e entradas inválidas.
+
 # RV Cutter CAD 14.28.28 — revisão dos presets
 
 - Salvar novo preset solicita um nome e mantém os parâmetros do objeto ativo.
